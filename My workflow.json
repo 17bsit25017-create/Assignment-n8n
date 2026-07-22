@@ -1,0 +1,217 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1xtxRYGlyA74YqgcBZJ-j5gugOEdsh0diEqN189F9Blk",
+          "mode": "list",
+          "cachedResultName": "Smart Complaint Management Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xtxRYGlyA74YqgcBZJ-j5gugOEdsh0diEqN189F9Blk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1536327385,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xtxRYGlyA74YqgcBZJ-j5gugOEdsh0diEqN189F9Blk/edit#gid=1536327385"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a6cb9279-49e0-4138-9ae8-2117677a67c1",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "vTVZT0x8MjRQqK4K",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a professional response to this complaint.\n\nStudent Name: {{$node[\"Google Sheets Trigger\"].json[\"Student Name\"]}}\nDepartment: {{$node[\"Google Sheets Trigger\"].json[\"Department\"]}}\nComplaint:{{$node[\"Google Sheets Trigger\"].json[\"Complaint\"]}}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fba2fe64-62ec-4e7e-a932-18dd99a69c93",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "5df62887-7ca9-45c5-92d2-e4284548a6e0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JIImHrSmV2bMtGf4",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1xtxRYGlyA74YqgcBZJ-j5gugOEdsh0diEqN189F9Blk",
+          "mode": "list",
+          "cachedResultName": "Smart Complaint Management Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xtxRYGlyA74YqgcBZJ-j5gugOEdsh0diEqN189F9Blk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1536327385,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xtxRYGlyA74YqgcBZJ-j5gugOEdsh0diEqN189F9Blk/edit#gid=1536327385"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Student Name": "={{$node[\"Google Sheets Trigger\"].json[\"Student Name\"]}}",
+            "Timestamp": "={{$node[\"Google Sheets Trigger\"].json[\"Timestamp\"]}}",
+            "Department": "={{$node[\"Google Sheets Trigger\"].json[\"Department\"]}}",
+            "Complaint": "={{$node[\"Google Sheets Trigger\"].json[\"Complaint\"]}}"
+          },
+          "matchingColumns": [
+            "Student Name"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Student Name",
+              "displayName": "Student Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Complaint",
+              "displayName": "Complaint",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        0
+      ],
+      "id": "1d1cdd21-d644-47b3-9eaa-45106876331a",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WEOB30gmWrntRLn9",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e0717bf3-2457-4865-a022-a2884e235f13",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a957253453d292aa9341a2bde243c1c653d963864a28ebfe00fb2f6bb5da61fc"
+  },
+  "nodeGroups": [],
+  "id": "QLKEe4RAt1sP2KnA",
+  "tags": []
+}
